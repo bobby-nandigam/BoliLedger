@@ -431,6 +431,61 @@
   }
   function closeModal() { el('modal').hidden = true; }
 
+  /* -------------------- form modals (no browser prompts) ----------------- */
+  function closeForm() { el('form-modal').hidden = true; }
+
+  function openManualEntry() {
+    el('fm-title').innerHTML = '<div class="who">New transaction</div><div class="sub">Record a credit or payment</div>';
+    el('fm-body').innerHTML =
+      '<div class="field"><label for="fm-name">Customer</label><input id="fm-name" type="text" autocomplete="off" list="fm-cust-list" placeholder="Name" /></div>' +
+      '<datalist id="fm-cust-list"></datalist>' +
+      '<div class="field"><label for="fm-amount">Amount ₹</label><input id="fm-amount" type="number" inputmode="decimal" placeholder="0" /></div>' +
+      '<div class="field"><label>Type</label><div class="seg fm-seg" id="fm-type"><button type="button" data-t="credit" class="active">Credit</button><button type="button" data-t="payment">Payment</button></div></div>' +
+      '<div class="field"><label for="fm-note">Note</label><input id="fm-note" type="text" autocomplete="off" placeholder="optional" /></div>' +
+      '<div class="btn-row"><button class="btn primary" id="fm-save">Save</button><button class="btn ghost" id="fm-cancel">Cancel</button></div>';
+    var type = 'credit';
+    Array.prototype.forEach.call(el('fm-type').children, function (b) {
+      b.onclick = function () { type = b.dataset.t; Array.prototype.forEach.call(el('fm-type').children, function (x) { x.classList.toggle('active', x === b); }); };
+    });
+    // autocomplete existing customer names
+    api('/api/customers').then(function (list) {
+      el('fm-cust-list').innerHTML = list.map(function (c) { return '<option value="' + esc(c.name) + '"></option>'; }).join('');
+    }).catch(function () {});
+    el('fm-cancel').onclick = closeForm;
+    el('fm-save').onclick = async function () {
+      var name = el('fm-name').value.trim(), amt = parseFloat(el('fm-amount').value) || 0, note = el('fm-note').value.trim();
+      if (!name) { toast('Enter a customer name', 'warn'); el('fm-name').focus(); return; }
+      if (!(amt > 0)) { toast('Enter a valid amount', 'warn'); el('fm-amount').focus(); return; }
+      el('fm-save').disabled = true;
+      try {
+        var r = await api('/api/transactions', { method: 'POST', body: JSON.stringify({ customerName: name, type: type, amount: amt, note: note }) });
+        toast('Saved — ' + r.customer.name + ' · ' + money(r.transaction.amount)); closeForm(); refreshAll();
+      } catch (e) { toast(e.message, 'err'); el('fm-save').disabled = false; }
+    };
+    el('form-modal').hidden = false;
+    setTimeout(function () { el('fm-name').focus(); }, 60);
+  }
+
+  function openAddCustomer() {
+    el('fm-title').innerHTML = '<div class="who">Add customer</div><div class="sub">New entry in your ledger</div>';
+    el('fm-body').innerHTML =
+      '<div class="field"><label for="fm-name">Name</label><input id="fm-name" type="text" autocomplete="off" placeholder="Customer name" /></div>' +
+      '<div class="field"><label for="fm-phone">Phone</label><input id="fm-phone" type="tel" inputmode="numeric" maxlength="10" placeholder="optional, 10 digits" /></div>' +
+      '<div class="btn-row"><button class="btn primary" id="fm-save">Add customer</button><button class="btn ghost" id="fm-cancel">Cancel</button></div>';
+    el('fm-cancel').onclick = closeForm;
+    el('fm-save').onclick = async function () {
+      var name = el('fm-name').value.trim(), phone = el('fm-phone').value.replace(/\D/g, '');
+      if (!name) { toast('Enter a name', 'warn'); el('fm-name').focus(); return; }
+      el('fm-save').disabled = true;
+      try {
+        await api('/api/customers', { method: 'POST', body: JSON.stringify({ name: name, phone: phone || undefined }) });
+        toast('Added ' + name); closeForm(); refreshAll();
+      } catch (e) { toast(e.message, 'err'); el('fm-save').disabled = false; }
+    };
+    el('form-modal').hidden = false;
+    setTimeout(function () { el('fm-name').focus(); }, 60);
+  }
+
   /* -------------------------------- tabs --------------------------------- */
   function showTab(name) {
     Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) { t.hidden = t.dataset.tab !== name; });
@@ -540,8 +595,10 @@
       b.classList.toggle('active', b.dataset.lang === LANG);
     });
     el('nav').onclick = function (e) { var b = e.target.closest('.navbtn'); if (b) showTab(b.dataset.go); };
-    el('add-cust').onclick = async function () { var n = prompt('Customer name:'); if (!n || !n.trim()) return; try { await api('/api/customers', { method: 'POST', body: JSON.stringify({ name: n.trim() }) }); toast('Added ' + n.trim()); refreshAll(); } catch (e) { toast(e.message, 'err'); } };
-    el('add-manual').onclick = function () { var n = prompt('Customer name:'); if (!n) return; var a = parseFloat(prompt('Amount (₹):')); if (!a) return; var t = (prompt('Type — credit or payment:', 'credit') || 'credit').toLowerCase(); pending = { customerName: n.trim(), amount: a, type: t.indexOf('pay') === 0 ? 'payment' : 'credit', isNew: false }; commitPending(); };
+    el('add-cust').onclick = openAddCustomer;
+    el('add-manual').onclick = openManualEntry;
+    el('fm-close').onclick = closeForm;
+    el('form-modal').onclick = function (e) { if (e.target === el('form-modal')) closeForm(); };
     el('refresh').onclick = refreshAll;
     el('logout').onclick = doLogout;
     el('m-close').onclick = closeModal;

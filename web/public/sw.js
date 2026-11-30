@@ -1,7 +1,7 @@
 /* BoliLedger service worker — installable PWA with an offline app shell. */
-var CACHE = 'boliledger-v8';
+var CACHE = 'boliledger-v9';
 var SHELL = [
-  '/', '/index.html', '/styles.css?v=8', '/app.js?v=8',
+  '/', '/index.html', '/styles.css?v=9', '/app.js?v=9',
   '/manifest.webmanifest', '/icons/icon.svg',
 ];
 
