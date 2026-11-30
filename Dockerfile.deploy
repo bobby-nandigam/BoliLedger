@@ -1,0 +1,20 @@
+# Single-service production image (used by Render): Node serves the REST API
+# AND the static frontend same-origin. Build context = repo root.
+FROM node:20-alpine
+
+WORKDIR /app
+ENV NODE_ENV=production
+
+# Install API production deps first for layer caching.
+COPY api/package.json ./
+RUN npm install --omit=dev && npm cache clean --force
+
+# API source + built frontend.
+COPY api/ ./
+COPY web/public ./public
+ENV STATIC_DIR=/app/public
+
+USER node
+# Render injects PORT; the server reads process.env.PORT.
+EXPOSE 3000
+CMD ["node", "src/server.js"]
