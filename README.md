@@ -1,5 +1,7 @@
 # BoliLedger — Voice-First Business Memory for India
 
+**Links** — [Code (GitHub)](https://github.com/bobby-nandigam/BoliLedger) · [Demo video (YouTube)](https://youtube.com/shorts/YQT1_UBgwQ0) · [Pitch deck (PDF)](pitch/BoliLedger-Pitch.pdf)
+
 A production-shaped, multi-tenant, fully Dockerized application. Indian
 shopkeepers **sign in with their phone** and **speak** in Telugu, Hindi or
 English (mixed is fine) to record customer credit (*udhaar*), payments and
