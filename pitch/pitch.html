@@ -139,7 +139,7 @@
 
 <!-- 3 — USERS -->
 <section class="slide">
-  <div class="head"><div class="kicker">Who it's for</div><h2>The kirana owner behind the counter.</h2></div>
+  <div class="head"><div class="kicker">Who it is for</div><h2>Our users: the kirana owner behind the counter.</h2></div>
   <div class="body cols2">
     <div>
       <ul class="ticks">
@@ -147,6 +147,7 @@
         <li><b>Comfortable speaking, not typing</b><span class="s">Fluent in Telugu / Hindi / English and mixes them mid-sentence — not fast on a keyboard.</span></li>
         <li><b>Hands busy, time short</b><span class="s">Needs to record an entry in two seconds while weighing rice and taking cash.</span></li>
         <li><b>Not GST-registered</b><span class="s">Doesn't need tax invoices — needs a trustworthy khata that holds up.</span></li>
+        <li><b>How many: 13 million+ potential users</b><span class="s">India has over 13M kirana &amp; small retail stores; even a single state is a multi-lakh user market, growing as vernacular smartphones spread.</span></li>
       </ul>
     </div>
     <div class="card" style="display:flex;flex-direction:column;justify-content:center;background:linear-gradient(160deg,#eef0fc,#f4f6fb);">
@@ -205,24 +206,22 @@
 
 <!-- 6 — DEPENDS ON -->
 <section class="slide">
-  <div class="head"><div class="kicker">What it depends on</div><h2>Open components. No paid keys. Zero-secret start.</h2></div>
+  <div class="head"><div class="kicker">What it depends on</div><h2>Open components. No paid keys. Resilient if any fail.</h2></div>
   <div class="body cols2">
     <div>
       <ul class="ticks">
-        <li><b>Docker &amp; Docker Compose</b><span class="s">The only host requirement. Everything else ships inside the images.</span></li>
-        <li><b>Node 20 + Express, PostgreSQL 16, nginx</b><span class="s">The web app, REST API and database — all open source.</span></li>
-        <li><b>faster-whisper (Python) for voice</b><span class="s">Self-hosted speech-to-text; falls back to the browser's built-in recognizer if unavailable.</span></li>
+        <li><b>Voice: self-hosted faster-whisper</b><span class="s">Speech-to-text runs on our own CPU — no per-request cloud bill. A rule-based NLU (our own code) turns the words into entries, so no LLM/AI API is used at all.</span></li>
+        <li><b>Runtime: Docker, Node 20, PostgreSQL 16, nginx</b><span class="s">All open source and portable. Docker Compose is the only host requirement; everything else ships inside the images.</span></li>
+        <li><b>No third-party API keys to run</b><span class="s">Starts with zero secrets — clone and run as-is. The only optional external service is an SMS gateway for live OTP in real production.</span></li>
       </ul>
     </div>
-    <div>
-      <ul class="ticks">
-        <li><b>No third-party API keys</b><span class="s">Voice and NLU run locally. Nothing to sign up for to demo it.</span></li>
-        <li><b>Starts with zero secrets</b><span class="s">Sensible dev defaults (JWT, demo OTP) are baked in — clone and run as-is.</span></li>
-        <li><b>Optional for real production</b><span class="s">An SMS gateway (MSG91 / Gupshup / Twilio) for live OTP; a host like Render for a public URL.</span></li>
+    <div class="card" style="background:#0b1220;border-color:#0b1220;display:flex;flex-direction:column;justify-content:center;">
+      <div class="kicker" style="color:#8e86ff">If a dependency gets costly or stops working</div>
+      <ul class="ticks" style="margin-top:14px;gap:11px;">
+        <li style="color:#dfe3f0"><b style="color:#fff">Voice service down or slow →</b> <span class="s" style="color:#aeb6cc">the app auto-detects it and falls back to the browser's built-in speech recognizer. Voice keeps working at zero cost; no vendor lock-in.</span></li>
+        <li style="color:#dfe3f0"><b style="color:#fff">Whisper gets heavy →</b> <span class="s" style="color:#aeb6cc">swap to a smaller model (tiny/base) or point at any hosted Whisper. The understanding layer is ours and is never metered.</span></li>
+        <li style="color:#dfe3f0"><b style="color:#fff">SMS provider gets costly →</b> <span class="s" style="color:#aeb6cc">OTP is provider-agnostic — switch between MSG91 / Gupshup / Twilio, and the demo runs with no gateway at all.</span></li>
       </ul>
-      <div class="card" style="margin-top:4px;background:#0b1220;border-color:#0b1220;">
-        <p style="color:#aeb6cc;font-size:11pt;">Licensed <b style="color:#fff">MIT</b> · public on GitHub · the repo runs end-to-end without a single secret key.</p>
-      </div>
     </div>
   </div>
   <div class="foot"><span class="mark">BoliLedger</span><span class="pgno">06</span></div>

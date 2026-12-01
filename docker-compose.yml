@@ -31,9 +31,8 @@ services:
       db:
         condition: service_healthy
     restart: unless-stopped
-    # Expose only for local debugging; the browser reaches it via the web proxy.
-    ports:
-      - "3000:3000"
+    # No host port: the API is internal. The browser reaches it through the web
+    # service's reverse proxy, so the app is served on a single public port below.
 
   # Self-hosted Whisper speech-to-text (faster-whisper, CPU, offline).
   stt:
@@ -47,6 +46,8 @@ services:
 
   web:
     build: ./web
+    # THE app. Open http://localhost:8080 — this single public port serves the
+    # full BoliLedger UI and proxies the API/voice behind it.
     ports:
       - "${WEB_PORT:-8080}:80"
     depends_on:
